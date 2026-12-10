@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kalkulator Premi JKNMP</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="halaman" id="halaman">
+
+    <!-- Jendela utama -->
+    <section class="kartu" aria-labelledby="judul">
+      <h1 id="judul">Kalkulator Premi JKNMP</h1>
+      <p class="sub">Premi tahunan untuk menyiapkan iuran JKN mandiri setelah pensiun.</p>
+
+      <form id="form-utama" novalidate>
+        <fieldset class="grup">
+          <legend>Kelas BPJS (iuran per bulan)</legend>
+          <div class="pilihan pilihan-3">
+            <label><input type="radio" name="kelas" value="1"><span>Kelas 1<small>Rp150.000</small></span></label>
+            <label><input type="radio" name="kelas" value="2" checked><span>Kelas 2<small>Rp100.000</small></span></label>
+            <label><input type="radio" name="kelas" value="3"><span>Kelas 3<small>Rp35.000</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="grup">
+          <legend>Jenis kelamin</legend>
+          <div class="pilihan pilihan-2">
+            <label><input type="radio" name="jk" value="L" checked><span>Laki-laki</span></label>
+            <label><input type="radio" name="jk" value="P"><span>Perempuan</span></label>
+          </div>
+        </fieldset>
+
+        <div class="baris-3">
+          <label class="isian" for="x"><span>Usia masuk (x)</span>
+            <input id="x" inputmode="numeric" maxlength="3" value="35" autocomplete="off">
+          </label>
+          <label class="isian" for="y"><span>Usia akhir bayar premi (y)</span>
+            <input id="y" inputmode="numeric" maxlength="3" value="65" autocomplete="off">
+          </label>
+          <label class="isian" for="r"><span>Usia pensiun (r)</span>
+            <input id="r" inputmode="numeric" maxlength="3" value="65" autocomplete="off">
+          </label>
+        </div>
+
+        <label class="isian" for="z1"><span>Santunan meninggal setelah pensiun (Z<sub>1</sub>)</span>
+          <span class="kotak"><span class="imbuhan">Rp</span><input id="z1" inputmode="numeric" value="5.000.000" autocomplete="off"></span>
+        </label>
+      </form>
+
+      <section class="hasil" aria-live="polite">
+        <p class="label-hasil">Premi per tahun</p>
+        <p class="premi" id="premi">–</p>
+        <div class="galat" id="galat" hidden></div>
+        <dl class="rincian" id="rincian">
+          <div><dt>Dibayar</dt><dd id="dibayar"></dd></div>
+          <div><dt>Total premi</dt><dd id="total"></dd></div>
+          <div><dt>Jika dibagi 12</dt><dd id="bulanan"></dd></div>
+          <div><dt id="label-manfaat">Manfaat</dt><dd id="manfaat"></dd></div>
+        </dl>
+      </section>
+
+      <div class="tanda" id="tanda" hidden>
+        <p>Memakai pengaturan lanjutan: <span id="tanda-isi"></span>.</p>
+        <button type="button" class="tombol-kecil" data-reset>Reset</button>
+      </div>
+
+      <button type="button" class="tombol" id="buka-lanjutan" aria-expanded="false" aria-controls="kartu-lanjutan">Pengaturan lanjutan</button>
+      <p class="kaki">Premi bersih dengan tanggal valuasi 31 Desember 2025.</p>
+    </section>
+
+    <!-- Pengaturan lanjutan -->
+    <section class="kartu" id="kartu-lanjutan" aria-labelledby="judul-lanjutan" hidden>
+      <div class="kepala-baris">
+        <h2 id="judul-lanjutan">Pengaturan lanjutan</h2>
+        <button type="button" class="tutup" id="tutup-lanjutan" aria-label="Tutup pengaturan lanjutan">&times;</button>
+      </div>
+      <p class="premi-kecil">Premi per tahun <strong id="premi-kecil">–</strong></p>
+
+      <form id="form-lanjutan" novalidate>
+        <label class="isian" for="w"><span>Bobot masa krisis PHK (w)</span>
+          <span class="kotak kotak-pendek"><input id="w" inputmode="decimal" value="20" autocomplete="off"><span class="imbuhan">%</span></span>
+          <small id="info-lambda"></small>
+        </label>
+
+        <fieldset class="grup">
+          <legend>Suku bunga</legend>
+          <div class="daftar-pilihan">
+            <label><input type="radio" name="bunga" value="C" checked> Bayesian penuh</label>
+            <label><input type="radio" name="bunga" value="B"> CIR plug-in</label>
+            <label><input type="radio" name="bunga" value="T"> Tetap</label>
+          </div>
+          <span class="kotak kotak-pendek isian-tetap">
+            <input id="i-tetap" inputmode="decimal" aria-label="Suku bunga tetap per tahun" autocomplete="off">
+            <span class="imbuhan">% per tahun</span>
+          </span>
+        </fieldset>
+
+        <label class="isian" for="g"><span>Kenaikan manfaat per tahun (g)</span>
+          <span class="kotak kotak-pendek"><input id="g" inputmode="decimal" value="0" autocomplete="off"><span class="imbuhan">%</span></span>
+        </label>
+
+        <label class="isian" for="iuran"><span>Iuran BPJS per bulan</span>
+          <span class="kotak"><span class="imbuhan">Rp</span><input id="iuran" inputmode="numeric" autocomplete="off"></span>
+          <small>Kosongkan untuk mengikuti kelas.</small>
+        </label>
+      </form>
+
+      <button type="button" class="tombol tombol-garis" data-reset>Kembalikan ke asumsi skripsi</button>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/perhitungan.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
