@@ -128,7 +128,6 @@
     $("premi").textContent = rupiah(h.P);
     $("premi-kecil").textContent = rupiah(h.P);
     $("dibayar").textContent = n === 1 ? "1 kali, usia " + m.x : n + " kali, usia " + m.x + " sampai " + (m.y - 1);
-    $("total").textContent = rupiah(h.P * n);
     $("bulanan").textContent = rupiah(h.P / 12) + " per bulan";
     $("label-manfaat").textContent = "Manfaat mulai usia " + m.r;
     $("manfaat").textContent = g === 0
