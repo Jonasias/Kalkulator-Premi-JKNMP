@@ -1,4 +1,5 @@
-/* Penghubung halaman dengan mesin hitung (perhitungan.js) dan data (data.js). */
+/* Penghubung halaman dengan mesin hitung (perhitungan.js) dan data (data.js).
+   Versi satu halaman (draf 27): semua isian ada di halaman utama, nilai awal g = 3%. */
 (function () {
   "use strict";
 
@@ -33,8 +34,9 @@
     return el ? el.value : null;
   }
 
-  // ---------- Nilai awal pengaturan lanjutan (asumsi skripsi) ----------
+  // ---------- Nilai awal (asumsi skripsi) ----------
   var W_AWAL = Math.round(D.wAwal * 10000) / 100;                  // 20 (%), dibulatkan supaya tepat 20
+  var G_AWAL = 3;                                                   // [BARU] g = 3% per tahun (dulu 0); pilihan 2, 3, 4, 5%
   var TEKS_THETA = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 4 }).format(D.thetaTilde * 100);
   var iTetapDiubah = false;   // selama belum diubah, suku bunga tetap memakai median θ tanpa pembulatan
 
@@ -75,22 +77,9 @@
     return galat;
   }
 
-  // ---------- Tanda "memakai pengaturan lanjutan" ----------
-  function tampilkanTanda(m) {
-    var beda = [];
-    if (m.w !== W_AWAL) beda.push(isNaN(m.w) ? "bobot w" : "bobot w " + persen(m.w, 2));
-    if (m.bunga === "B") beda.push("suku bunga CIR plug-in");
-    if (m.bunga === "T") beda.push(isNaN(m.i) ? "suku bunga tetap" : "suku bunga tetap " + persen(m.i, 4));
-    if (m.g !== 0) beda.push(isNaN(m.g) ? "kenaikan manfaat g" : "kenaikan manfaat g " + persen(m.g, 2));
-    if (m.iuran !== null) beda.push("iuran " + rupiah(m.iuran) + " per bulan");
-    $("tanda").hidden = beda.length === 0;
-    $("tanda-isi").textContent = beda.join(", ");
-  }
-
   // ---------- Hitung dan tampilkan ----------
   function tampilkanGalat(pesan) {
     $("premi").textContent = "–";
-    $("premi-kecil").textContent = "–";
     $("galat").innerHTML = "";
     pesan.forEach(function (p) {
       var el = document.createElement("p");
@@ -101,15 +90,23 @@
     $("rincian").hidden = true;
   }
 
+  function isiManfaat(utama, tambahan) {
+    var dd = $("manfaat");
+    dd.textContent = utama;
+    if (tambahan) {
+      var s = document.createElement("small");
+      s.textContent = tambahan;
+      dd.appendChild(s);
+    }
+  }
+
   function hitung() {
     var m = baca();
     var iuranKelas = D.iuranKelas[m.kelas];
     $("iuran").placeholder = ribuan.format(iuranKelas) + " (ikut kelas " + m.kelas + ")";
     $("i-tetap").disabled = m.bunga !== "T";
-    tampilkanTanda(m);
 
     var lambda = m.w >= 0 && m.w <= 100 ? H.lajuPHK(D.phk, m.w / 100).lambda : NaN;
-    $("info-lambda").textContent = isNaN(lambda) ? "" : "Laju PHK λ = " + persen(lambda * 100, 4) + " per tahun";
 
     var galat = periksa(m);
     if (galat.length) return tampilkanGalat(galat);
@@ -126,57 +123,37 @@
 
     var n = m.y - m.x;
     $("premi").textContent = rupiah(h.P);
-    $("premi-kecil").textContent = rupiah(h.P);
     $("dibayar").textContent = n === 1 ? "1 kali, usia " + m.x : n + " kali, usia " + m.x + " sampai " + (m.y - 1);
     $("bulanan").textContent = rupiah(h.P / 12) + " per bulan";
     $("label-manfaat").textContent = "Manfaat mulai usia " + m.r;
-    $("manfaat").textContent = g === 0
-      ? rupiah(iuranBulan) + " per bulan"
-      : rupiah(iuranBulan * Math.pow(1 + g, m.r - m.x)) + " per bulan, naik " + persen(m.g, 2) + " per tahun";
+    if (g === 0) isiManfaat(rupiah(iuranBulan) + " per bulan");
+    else isiManfaat(rupiah(iuranBulan * Math.pow(1 + g, m.r - m.x)) + " per bulan",
+                    "naik " + persen(m.g, 2) + " per tahun");
     $("galat").hidden = true;
     $("rincian").hidden = false;
   }
 
-  // ---------- Panel pengaturan lanjutan ----------
-  function aturPanel(buka) {
-    $("kartu-lanjutan").hidden = !buka;
-    $("halaman").classList.toggle("terbuka", buka);
-    $("buka-lanjutan").setAttribute("aria-expanded", String(buka));
-    $("buka-lanjutan").textContent = buka ? "Tutup pengaturan lanjutan" : "Pengaturan lanjutan";
-  }
-
+  // Tombol Reset: semua isian kembali ke nilai awal (kelas 2, laki-laki, x = 35, y = r = 65, Z1 = Rp5.000.000,
+  // iuran ikut kelas, g = 3%, w = 20%, suku bunga Bayesian penuh). Nilai awal diambil dari atribut di index.html.
+  // [LAMA] dulu hanya asumsi (w, suku bunga, g, iuran) yang dikembalikan, jadi usia, kelas, dan Z1 tidak berubah.
   function reset() {
+    $("form").reset();
     $("w").value = String(W_AWAL);
-    document.querySelector('input[name="bunga"][value="C"]').checked = true;
+    $("g").value = String(G_AWAL);
     $("i-tetap").value = TEKS_THETA;
     iTetapDiubah = false;
-    $("g").value = "0";
-    $("iuran").value = "";
     hitung();
   }
 
   // ---------- Pasang event ----------
-  ["form-utama", "form-lanjutan"].forEach(function (id) {
-    $(id).addEventListener("input", hitung);
-    $(id).addEventListener("change", hitung);
-    $(id).addEventListener("submit", function (e) { e.preventDefault(); });
-  });
+  $("form").addEventListener("input", hitung);
+  $("form").addEventListener("change", hitung);
+  $("form").addEventListener("submit", function (e) { e.preventDefault(); });
   $("i-tetap").addEventListener("input", function () { iTetapDiubah = true; });
   ["z1", "iuran"].forEach(function (id) {
     $(id).addEventListener("blur", function () { rapikanRupiah($(id)); });
   });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-reset]"), function (tombol) {
-    tombol.addEventListener("click", reset);
-  });
-  $("buka-lanjutan").addEventListener("click", function () {
-    var buka = $("kartu-lanjutan").hidden;
-    aturPanel(buka);
-    if (buka) $("w").focus();
-  });
-  $("tutup-lanjutan").addEventListener("click", function () {
-    aturPanel(false);
-    $("buka-lanjutan").focus();
-  });
+  $("reset").addEventListener("click", reset);
 
   $("i-tetap").value = TEKS_THETA;
   hitung();
